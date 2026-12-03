@@ -173,16 +173,18 @@ do
         table.sort(artists)
         for _, artist in ipairs(artists) do
             local yearalbums = utils.readdir(g_root_dir .. "/" .. artist)
-            table.sort(yearalbums)
-            for _, yearalbum in ipairs(yearalbums) do
-                local year, album = string.match(yearalbum, "^(%d+) %- (.*)$")
-                if year ~= nil and album ~= nil then
-                    albums[#albums + 1] = {
-                        artist = string.gsub(artist, '\\', '/'),
-                        album = string.gsub(album, '\\', '/'),
-                        year = year,
-                        dir = string.format("%s/%s/%s", g_root_dir, artist, yearalbum)
-                    }
+            if yearalbums then
+                table.sort(yearalbums)
+                for _, yearalbum in ipairs(yearalbums) do
+                    local year, album = string.match(yearalbum, "^(%d+) %- (.*)$")
+                    if year ~= nil and album ~= nil then
+                        albums[#albums + 1] = {
+                            artist = string.gsub(artist, '\\', '/'),
+                            album = string.gsub(album, '\\', '/'),
+                            year = year,
+                            dir = string.format("%s/%s/%s", g_root_dir, artist, yearalbum)
+                        }
+                    end
                 end
             end
         end
@@ -458,11 +460,22 @@ do
         local files = utils.readdir(album.dir)
         if not files then return end
         table.sort(files)
-        for i, file in ipairs(files) do
-            file = album.dir .. "/" .. file
-            files[i] = string.format("%%%i%%%s", string.len(file), file)
+        local is_audio = function(str)
+            local extension = str:match("^.+%.(%w+)$")
+            return extension == 'flac'
+                or extension == 'alac'
+                or extension == 'mp3'
+                or extension == 'opus'
+                or extension == 'vorbis'
         end
-        send_to_server({"loadfile", "edl://" .. table.concat(files, ';'), "append-play"})
+        out = {}
+        for i, file in ipairs(files) do
+            if is_audio(file) then
+                file = album.dir .. "/" .. file
+                out[#out + 1] = string.format("%%%i%%%s", string.len(file), file)
+            end
+        end
+        send_to_server({"loadfile", "edl://" .. table.concat(out, ';'), "append-play"})
     end
 
 

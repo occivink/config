@@ -47,7 +47,7 @@ define-command -hidden surround-impl -params 1 %{
             a|\<lt\>|\<gt\>)         printf '%s' "surround-add <lt> <gt>" ;;
             Q|\"|\<dquote\>)         printf '%s' 'surround-add %{"} %{"}' ;;
             q|\'|\<quote\>)          printf '%s' "surround-add %{'} %{'}" ;;
-            g|\`)                    printf '%s' "surround-add %{`} %{`}" ;;
+            g|\`)                    printf '%s' 'surround-add %{`} %{`}' ;;
             \<ret\>)                 printf '%s' "surround-add <ret> <ret>" ;;
             \<space\>)               printf '%s' "surround-add ' ' ' '" ;;
             c)                       printf '%s' "surround-custom" ;;

@@ -1,0 +1,5 @@
+# This file contains fish universal variable definitions.
+# VERSION: 3.0
+SETUVAR EDITOR:kak
+SETUVAR KAKOUNE_POSIX_SHELL:/bin/dash
+SETUVAR fish_greeting:\x1d
